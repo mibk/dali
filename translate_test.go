@@ -411,6 +411,11 @@ var preparedStmtTests = []struct {
 }{
 	{"SELECT ?ident WHERE [id] = ?", Args{"name"}, "SELECT {name} WHERE {id} = &1", ""},
 	{"WHERE [name] LIKE ? AND [age] < ?", Args{}, "WHERE {name} LIKE &1 AND {age} < &2", ""},
+	{
+		"WHERE [a] = ? AND ?sql AND [d] = ?",
+		Args{new(Where).And("[b] = ?").And("?sql", new(Where).And("[c] = ?"))},
+		"WHERE {a} = &1 AND ({b} = &2) AND (({c} = &3)) AND {d} = &4", "",
+	},
 
 	// arg count mismatch
 	{"SELECT ?ident", Args{}, "", "dali: there is not enough args for placeholders"},
