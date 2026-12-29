@@ -36,6 +36,8 @@ func Open(driverName, dataSourceName string) (*DB, error) {
 	switch driverName {
 	case "mysql":
 		d = dialect.MySQL
+	case "sqlserver":
+		d = dialect.SQLServer
 	default:
 		return nil, fmt.Errorf("dali: unsupported dialect %q", driverName)
 	}
