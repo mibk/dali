@@ -230,10 +230,15 @@ for more information.
 
 ### Supported dialects
 
-Currently, only a MySQL dialect is implemented directly in this package (see [dialect](dialect)
-for more information). Nevertheless, supporting another dialect should be as easy as creating
-a new dialect implementing *dialect.Escaper* interface. The most common dialects will be
-implemented directly in the future.
+DALí includes `dialect.MySQL` (driver name `mysql`) and `dialect.SQLServer` (driver name
+`sqlserver`). To use another dialect, implement [dialect.Escaper](dialect) and pass it to
+`dali.NewDB`.
+
+For Microsoft SQL Server, import `github.com/microsoft/go-mssqldb` for its side effects and
+use `dali.Open("sqlserver", dsn)`. The `sqlserver` driver accepts native `@p1`, `@p2`, …
+parameters for prepared statements. Interpolated strings use Unicode literals, and
+`time.Time` values use the ISO 8601 format for `datetime2` with up to seven fractional
+digits. The time zone offset is omitted, so convert values to the desired time zone first.
 
 ## Thanks
 

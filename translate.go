@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 	"unicode/utf8"
 
@@ -35,8 +36,8 @@ type Expander struct {
 	err  error
 	args []any
 
-	index int // of current arg
-	param int // placeholder index
+	index int           // of current arg
+	param *atomic.Int64 // shared by nested MarshalSQL calls within one prepared statement
 }
 
 // Deprecated: Use Expander.
@@ -62,6 +63,9 @@ func translatePreparedStmt(d dialect.Escaper, sql string, args []any) (string, e
 // The value receiver is intentional: each call operates on its own
 // copy so that a single Expander can be reused concurrently.
 func (e Expander) Expand(sql string, args []any) (string, error) {
+	if e.preparedStmt && e.param == nil {
+		e.param = new(atomic.Int64)
+	}
 	e.args = args
 	s, err := e.translate(sql)
 	if err != nil {
@@ -79,6 +83,7 @@ func (e Expander) clone() Expander {
 	return Expander{
 		dialect:      e.dialect,
 		preparedStmt: e.preparedStmt,
+		param:        e.param,
 	}
 }
 
@@ -144,8 +149,7 @@ func (e *Expander) nextArg() any {
 }
 
 func (e *Expander) nextParamNumber() int {
-	e.param++
-	return e.param
+	return int(e.param.Add(1))
 }
 
 func (e *Expander) interpolate(b *bytes.Buffer, typ string, expand bool) error {
